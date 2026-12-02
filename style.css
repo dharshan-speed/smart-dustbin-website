@@ -1,0 +1,172 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #172033;
+}
+
+header {
+    background: #10243e;
+    color: white;
+    padding: 22px 8%;
+}
+
+header h2 {
+    font-size: 25px;
+}
+
+.hero {
+    text-align: center;
+    padding: 100px 20px;
+    background: linear-gradient(135deg, #10243e, #176b60);
+    color: white;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 28px;
+}
+
+.call-btn {
+    background: #25c58a;
+    color: #10243e;
+    border: none;
+    padding: 15px 32px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.dashboard {
+    padding: 60px 8%;
+    text-align: center;
+}
+
+.dashboard h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.dashboard > p {
+    color: #667085;
+    margin-bottom: 35px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 30px 15px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+.card h3 {
+    font-size: 15px;
+    color: #667085;
+}
+
+.card h1 {
+    font-size: 35px;
+    margin: 20px 0;
+    color: #16866b;
+}
+
+.card p {
+    color: #16866b;
+}
+
+@media (max-width: 700px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.call-section {
+    padding: 60px 20px;
+    text-align: center;
+    background: #eaf3f1;
+}
+
+.call-section h2 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.call-section > p {
+    color: #667085;
+    margin-bottom: 30px;
+}
+
+.call-box {
+    background: white;
+    max-width: 420px;
+    margin: auto;
+    padding: 35px 20px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+}
+
+.call-box h3 {
+    margin-bottom: 15px;
+}
+
+.call-box p {
+    margin-bottom: 20px;
+    color: #667085;
+}
+
+.station-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    max-width: 900px;
+    margin: 35px auto;
+}
+
+.station-card {
+    background: white;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+}
+
+.station-card h3 {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.station-card p {
+    margin: 12px 0;
+}
+
+.station-card button {
+    background: #16866b;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .station-container {
+        grid-template-columns: 1fr;
+    }
+}
