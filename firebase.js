@@ -31,11 +31,14 @@ window.requestFirebaseDustbin = async function(stationId) {
   try {
     await authReady;
 
-    await update(ref(database, "calls/" + stationId), {
-      request: true,
-      status: "CALL_REQUESTED",
-      timestamp: Date.now()
-    });
+    
+await update(ref(database), {
+  ["calls/" + stationId + "/request"]: true,
+  ["calls/" + stationId + "/status"]: "CALL_REQUESTED",
+  ["calls/" + stationId + "/timestamp"]: Date.now(),
+  "dustbin/robotStatus": "CALL_RECEIVED"
+});
+
 
     alert("Dustbin call request sent!");
   } catch (error) {
