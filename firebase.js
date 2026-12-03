@@ -87,13 +87,20 @@ const currentStatus = data.robotStatus ?? "AT_BASE";
 document.getElementById("robotStatus").innerText =
   robotStates[currentStatus] ?? currentStatus;
 
+
+const robotIcons = {
+  "AT_BASE": "🟢",
+  "CALL_RECEIVED": "📞",
+  "MOVING": "🚗",
+  "ARRIVED": "📍",
+  "RETURNING": "↩️",
+  "ERROR": "🔴",
+  "RECOVERING": "🛠️"
+};
+
 document.getElementById("robotIcon").innerText =
-  currentStatus === "AT_BASE" ? "🟢" :
-  currentStatus === "ERROR" ? "🔴" : "🟡";
+  robotIcons[currentStatus] ?? "⚪";
 
-
-    document.getElementById("robotIcon").innerText =
-      data.robotStatus === "AT_BASE" ? "🟢" : "🟡";
 
     function getWasteStatus(level) {
       if (level >= 100) return "Critical";
