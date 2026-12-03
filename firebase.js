@@ -69,9 +69,26 @@ document.getElementById("batteryStatus").innerText =
   batteryLevel <= 20 ? "Low Battery ⚠️" :
   batteryLevel <= 40 ? "Battery Medium" :
   "Battery Good";
-  
-    document.getElementById("robotStatus").innerText =
-      data.robotStatus ?? "At Base Station";
+
+    
+const robotStates = {
+  "AT_BASE": "🟢 AT BASE",
+  "CALL_RECEIVED": "📞 CALL RECEIVED",
+  "MOVING": "🔵 MOVING",
+  "ARRIVED": "🟠 ARRIVED",
+  "RETURNING": "↩️ RETURNING",
+  "ERROR": "🔴 ERROR"
+};
+
+const currentStatus = data.robotStatus ?? "AT_BASE";
+
+document.getElementById("robotStatus").innerText =
+  robotStates[currentStatus] ?? currentStatus;
+
+document.getElementById("robotIcon").innerText =
+  currentStatus === "AT_BASE" ? "🟢" :
+  currentStatus === "ERROR" ? "🔴" : "🟡";
+
 
     document.getElementById("robotIcon").innerText =
       data.robotStatus === "AT_BASE" ? "🟢" : "🟡";
