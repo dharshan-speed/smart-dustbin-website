@@ -61,7 +61,7 @@ authReady.then(() => {
       nonBio + "%";
 
    const batteryLevel = data.battery ?? 85;
-
+   console.log("Battery Level:", batteryLevel);
 document.getElementById("battery").innerText =
   batteryLevel + "%";
 
