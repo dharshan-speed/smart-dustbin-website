@@ -1,10 +1,10 @@
 
 function requestDustbin(stationId) {
-    const status = document.getElementById("status-" + stationId);
-
-    if (status) {
-        status.innerText = "Demo: Call request received for " + stationId;
-    }
+  if (typeof window.requestFirebaseDustbin === "function") {
+    window.requestFirebaseDustbin(stationId);
+  } else {
+    alert("Firebase is still connecting. Please try again.");
+  }
 }
 
 function detectStation() {
