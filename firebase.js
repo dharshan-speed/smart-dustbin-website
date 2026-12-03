@@ -1,30 +1,49 @@
 
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+getDatabase,
+ref,
+update,
+onValue
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import {
+  getAuth,
+  signInAnonymously
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-function requestDustbin(stationId) {
-  if (typeof window.requestFirebaseDustbin === "function") {
-    window.requestFirebaseDustbin(stationId);
-  } else {
-    alert("Firebase is still connecting. Please try again.");
+const firebaseConfig = {
+  apiKey: "AIzaSyBgdrYgKjLW1LOL0M1B-2eBz8vUZZygm-M",
+  authDomain: "smart-dustbin-system-d8286.firebaseapp.com",
+  databaseURL: "https://smart-dustbin-system-d8286-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "smart-dustbin-system-d8286",
+  storageBucket: "smart-dustbin-system-d8286.firebasestorage.app",
+  messagingSenderId: "216934184374",
+  appId: "1:216934184374:web:a900d0399fda4df806fd17"
+};
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+const auth = getAuth(app);
+
+const authReady = signInAnonymously(auth);
+
+window.requestFirebaseDustbin = async function(stationId) {
+  try {
+    await authReady;
+
+    await update(ref(database, "calls/" + stationId), {
+      request: true,
+      status: "CALL_REQUESTED",
+      timestamp: Date.now()
+    });
+
+    alert("Dustbin call request sent!");
+  } catch (error) {
+    console.error(error);
+    alert("Request failed: " + error.message);
   }
-}
+};
 
-
-function detectStation() {
-    const params = new URLSearchParams(window.location.search);
-    const stationId = params.get("station");
-
-    if (!stationId) return;
-
-    const validStations = ["ST001", "ST002", "ST003", "ST004"];
-
-    if (!validStations.includes(stationId)) return;
-
-    const status = document.getElementById("status-" + stationId);
-
-    if (status) {
-        status.innerText = "Your Station Selected!";
-    }
-}
 
 authReady.then(() => {
   onValue(ref(database, "dustbin"), (snapshot) => {
@@ -32,27 +51,15 @@ authReady.then(() => {
 
     if (!data) return;
 
+    const bio = data.bioWaste ?? 45;
+    const nonBio = data.nonBioWaste ?? 25;
+
     document.getElementById("bioWaste").innerText =
-      (data.bioWaste ?? 45) + "%";
+      bio + "%";
 
     document.getElementById("nonBioWaste").innerText =
-      (data.nonBioWaste ?? 25) + "%";
-const bio = data.bioWaste ?? 45;
-const nonBio = data.nonBioWaste ?? 25;
+      nonBio + "%";
 
-function getWasteStatus(level) {
-  if (level >= 100) return "Critical";
-  if (level >= 90) return "Full Alert";
-  if (level >= 75) return "Almost Full";
-  if (level >= 50) return "Half Full";
-  return "Normal";
-}
-
-document.getElementById("bioStatus").innerText =
-  getWasteStatus(bio);
-
-document.getElementById("nonBioStatus").innerText =
-  getWasteStatus(nonBio);
     document.getElementById("battery").innerText =
       (data.battery ?? 85) + "%";
 
@@ -61,9 +68,21 @@ document.getElementById("nonBioStatus").innerText =
 
     document.getElementById("robotIcon").innerText =
       data.robotStatus === "AT_BASE" ? "🟢" : "🟡";
+
+    function getWasteStatus(level) {
+      if (level >= 100) return "Critical";
+      if (level >= 90) return "Full Alert";
+      if (level >= 75) return "Almost Full";
+      if (level >= 50) return "Half Full";
+      return "Normal";
+    }
+
+    document.getElementById("bioStatus").innerText =
+      getWasteStatus(bio);
+
+    document.getElementById("nonBioStatus").innerText =
+      getWasteStatus(nonBio);
   });
 }).catch((error) => {
   console.error("Dashboard connection error:", error);
 });
-
-document.addEventListener("DOMContentLoaded", detectStation);
