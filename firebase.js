@@ -60,9 +60,16 @@ authReady.then(() => {
     document.getElementById("nonBioWaste").innerText =
       nonBio + "%";
 
-    document.getElementById("battery").innerText =
-      (data.battery ?? 85) + "%";
+   const batteryLevel = data.battery ?? 85;
 
+document.getElementById("battery").innerText =
+  batteryLevel + "%";
+
+document.getElementById("batteryStatus").innerText =
+  batteryLevel <= 20 ? "Low Battery ⚠️" :
+  batteryLevel <= 40 ? "Battery Medium" :
+  "Battery Good";
+  
     document.getElementById("robotStatus").innerText =
       data.robotStatus ?? "At Base Station";
 
