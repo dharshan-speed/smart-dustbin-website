@@ -1,11 +1,13 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
 import {
-getDatabase,
-ref,
-update,
-onValue
+  getDatabase,
+  ref,
+  update,
+  onValue
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
 import {
   getAuth,
   signInAnonymously
@@ -21,16 +23,24 @@ const firebaseConfig = {
   appId: "1:216934184374:web:a900d0399fda4df806fd17"
 };
 
+// Firebase initialization
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 const auth = getAuth(app);
 
+// Anonymous authentication
 const authReady = signInAnonymously(auth);
 
-
+// Station request function
 window.requestFirebaseDustbin = async function(stationId) {
   try {
     await authReady;
+
+    const validStations = ["ST001", "ST002", "ST003", "ST004"];
+
+    if (!validStations.includes(stationId)) {
+      throw new Error("Invalid station ID");
+    }
 
     // Save station call history
     await update(ref(database, "calls/" + stationId), {
@@ -39,7 +49,7 @@ window.requestFirebaseDustbin = async function(stationId) {
       timestamp: Date.now()
     });
 
-    // Send movement command to ESP32
+    // Send command to ESP32
     await update(ref(database, "dustbin"), {
       command: "GO:" + stationId,
       robotStatus: "CALL_RECEIVED"
@@ -48,23 +58,16 @@ window.requestFirebaseDustbin = async function(stationId) {
     alert("Dustbin call request sent to " + stationId);
 
   } catch (error) {
-    console.error(error);
+    console.error("Request error:", error);
     alert("Request failed: " + error.message);
   }
 };
 
-
-
-    alert("Dustbin call request sent!");
-  } catch (error) {
-    console.error(error);
-    alert("Request failed: " + error.message);
-  }
-};
-
-
+// Live dashboard update
 authReady.then(() => {
+
   onValue(ref(database, "dustbin"), (snapshot) => {
+
     const data = snapshot.val();
 
     if (!data) return;
@@ -78,46 +81,46 @@ authReady.then(() => {
     document.getElementById("nonBioWaste").innerText =
       nonBio + "%";
 
-   const batteryLevel = data.battery ?? 85;
-   console.log("Battery Level:", batteryLevel);
-document.getElementById("battery").innerText =
-  batteryLevel + "%";
+    // Battery
+    const batteryLevel = data.battery ?? 85;
 
-document.getElementById("batteryStatus").innerText =
-  batteryLevel <= 20 ? "Low Battery ⚠️" :
-  batteryLevel <= 40 ? "Battery Medium" :
-  "Battery Good";
+    document.getElementById("battery").innerText =
+      batteryLevel + "%";
 
-    
-const robotStates = {
-  "AT_BASE": "🟢 AT BASE",
-  "CALL_RECEIVED": "📞 CALL RECEIVED",
-  "MOVING": "🔵 MOVING",
-  "ARRIVED": "🟠 ARRIVED",
-  "RETURNING": "↩️ RETURNING",
-  "ERROR": "🔴 ERROR"
-};
+    document.getElementById("batteryStatus").innerText =
+      batteryLevel <= 20 ? "Low Battery ⚠️" :
+      batteryLevel <= 40 ? "Battery Medium" :
+      "Battery Good";
 
-const currentStatus = data.robotStatus ?? "AT_BASE";
+    // Robot status
+    const robotStates = {
+      "AT_BASE": "🟢 AT BASE",
+      "CALL_RECEIVED": "📞 CALL RECEIVED",
+      "MOVING": "🔵 MOVING",
+      "ARRIVED": "🟠 ARRIVED",
+      "RETURNING": "↩️ RETURNING",
+      "ERROR": "🔴 ERROR"
+    };
 
-document.getElementById("robotStatus").innerText =
-  robotStates[currentStatus] ?? currentStatus;
+    const currentStatus = data.robotStatus ?? "AT_BASE";
 
+    document.getElementById("robotStatus").innerText =
+      robotStates[currentStatus] ?? currentStatus;
 
-const robotIcons = {
-  "AT_BASE": "🟢",
-  "CALL_RECEIVED": "📞",
-  "MOVING": "🚗",
-  "ARRIVED": "📍",
-  "RETURNING": "↩️",
-  "ERROR": "🔴",
-  "RECOVERING": "🛠️"
-};
+    const robotIcons = {
+      "AT_BASE": "🟢",
+      "CALL_RECEIVED": "📞",
+      "MOVING": "🚗",
+      "ARRIVED": "📍",
+      "RETURNING": "↩️",
+      "ERROR": "🔴",
+      "RECOVERING": "🛠️"
+    };
 
-document.getElementById("robotIcon").innerText =
-  robotIcons[currentStatus] ?? "⚪";
+    document.getElementById("robotIcon").innerText =
+      robotIcons[currentStatus] ?? "⚪";
 
-
+    // Waste status
     function getWasteStatus(level) {
       if (level >= 100) return "Critical";
       if (level >= 90) return "Full Alert";
@@ -131,7 +134,9 @@ document.getElementById("robotIcon").innerText =
 
     document.getElementById("nonBioStatus").innerText =
       getWasteStatus(nonBio);
+
   });
+
 }).catch((error) => {
   console.error("Dashboard connection error:", error);
 });
