@@ -27,16 +27,32 @@ const auth = getAuth(app);
 
 const authReady = signInAnonymously(auth);
 
+
 window.requestFirebaseDustbin = async function(stationId) {
   try {
     await authReady;
 
-    
-await update(ref(database, "calls/" + stationId), {
-  request: true,
-  status: "CALL_REQUESTED",
-  timestamp: Date.now()
-});
+    // Save station call history
+    await update(ref(database, "calls/" + stationId), {
+      request: true,
+      status: "CALL_REQUESTED",
+      timestamp: Date.now()
+    });
+
+    // Send movement command to ESP32
+    await update(ref(database, "dustbin"), {
+      command: "GO:" + stationId,
+      robotStatus: "CALL_RECEIVED"
+    });
+
+    alert("Dustbin call request sent to " + stationId);
+
+  } catch (error) {
+    console.error(error);
+    alert("Request failed: " + error.message);
+  }
+};
+
 
 
     alert("Dustbin call request sent!");
