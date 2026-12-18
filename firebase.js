@@ -48,7 +48,7 @@ window.requestFirebaseDustbin = async function(stationId) {
       status: "CALL_REQUESTED",
       timestamp: Date.now()
     });
-
+ console.log("COMMAND SENT:", "GO:" + stationId);
     // Send command to ESP32
     await update(ref(database, "dustbin"), {
       command: "GO:" + stationId,
